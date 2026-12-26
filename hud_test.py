@@ -37,6 +37,10 @@ def render(frames):
             elif cmd=='text':
                 s,u,v,opts=args
                 f=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',round(opts.size*S))
+                # Simulate the in-game bearings. The fallback font uses a different text box.
+                if s in ('A','B'):
+                    u-=(2.25 if s=='A' else 1.25)*opts.size/18
+                    v-=1.1*opts.size/18
                 d.text(pt(u,v),s,font=f,anchor='mm',fill=color(opts.color))
             else:
                 raise AssertionError(cmd)

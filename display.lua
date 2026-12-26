@@ -52,7 +52,11 @@ local function drawMarker(c,screen,letter,meters,elapsed,x,y,arrow)
     c:begin()
     diamond(c,x,y,r,black)
     diamond(c,x,y,r-2.8,gold)
-    caption(c,letter,x,y,(#letter==1 and 18 or 13)*scale,black)
+    -- MDL3 centres a text box. The visible glyphs have different side bearings.
+    -- Offsets measured in 1080p canvas units, scaled with the lock pulse.
+    local dx=letter=='A' and 2 or (letter=='B' and 1 or 0)
+    local dy=dx>0 and 1 or 0
+    caption(c,letter,x+dx*scale,y+dy*scale,(#letter==1 and 18 or 13)*scale,black)
     if arrow then chevron(c,x,y,arrow[1],arrow[2],r) end
     c:rect(tx-half,ty-11,half*2,22,ink)
     caption(c,digits..' m',tx,ty,15,white)

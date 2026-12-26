@@ -24,7 +24,15 @@ function canvas:text(s,x,y,opts)
 end
 local function radius()
     assert(strokes[1] and caption and tag)
-    return strokes[1][3]-strokes[1][1]
+    local edge=strokes[1]
+    local r=edge[3]-edge[1]
+    local cx,cy=(edge[1]+edge[3])/2,(edge[2]+edge[4])/2
+    -- Measured from the rc.3 game frames, not from the preview font.
+    local dx,dy=2,1
+    if caption.id=='B' then dx,dy=1,1 end
+    assert(math.abs(caption.x-cx-dx*r/19)<.01, 'horizontal glyph centre')
+    assert(math.abs(caption.y-cy-dy*r/19)<.01, 'vertical glyph centre')
+    return r
 end
 local function pulse(id)
     for n=1,60 do
@@ -55,14 +63,14 @@ for deg=0,360,2 do
     bombs[2].x,bombs[2].y,bombs[2].z=100*dx,5,-100*dy-.85
     step(4)
     assert(marks.B and #strokes==6 and math.abs(radius()-19)<.01)
-    local x,y=caption.x,caption.y
+    local x,y=(strokes[1][1]+strokes[1][3])/2,(strokes[1][2]+strokes[1][4])/2
     assert((tag.x-x)*dx+(tag.y-y)*dy<0)
     assert(math.abs(tag.x-x)>=tag.w/2+19 or math.abs(tag.y-y)>=30)
     local arm=strokes[5]
     local tipx,tipy=arm[3]-x,arm[4]-y
     assert(tipx*dx+tipy*dy>24 and math.abs(tipx*dy-tipy*dx)<2)
     if last then assert(math.abs(last.x-x)<105 and math.abs(last.y-y)<105) end
-    last=caption
+    last={x=x,y=y}
 end
 camera.world_to_screen=normal
 local width=0
@@ -78,4 +86,4 @@ M.on_disable()
 
 if __name__ == '__main__':
     execute(readback()[1]['hand'], CHECKS)
-    print('PASS 150 ms A/B lock / 181 edge directions / no repeat / 1–4 digit ranges')
+    print('PASS A/B centre / 150 ms lock / 181 edge directions / no repeat / 1–4 digit ranges')
