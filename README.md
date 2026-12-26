@@ -40,7 +40,7 @@ A is on the right at 55 m. Switch to B and the marker moves to the left at 30 m.
 
 ![B · 30 m](docs/stone-burner-b-30m.png)
 
-Captured in rc.3. Only the A and B glyphs were repositioned to illustrate the rc.4 alignment fix. / 两张均为 rc.3 实机截图，仅按 rc.4 的居中修正平移了 A、B 两个字母。
+In-game screenshots with minor label alignment adjustments. / 实机截图，字母位置略作调整。
 
 ## HUD reference / 标记说明
 
