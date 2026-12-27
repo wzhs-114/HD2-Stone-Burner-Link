@@ -79,7 +79,11 @@ python -B perf_test.py
 
 The installable ZIP and offline preview are written to `dist/`. The tests use simulated engine data and do not start the game.
 
-## Credits and license / 署名与许可
+## Credits and license / 致谢、署名与许可
+
+Special thanks to my friend [@Amiya102](https://github.com/Amiya102) for inspiring Stone Burner Link.
+
+特别感谢我的朋友 [@Amiya102](https://github.com/Amiya102)，石焚器引爆器配对高亮的灵感来自他。
 
 Design and playtesting by **wzhs-114**. Code, tests and documentation developed with OpenAI Codex. Thanks to the authors of MDL3 and HD2 Data Hub.
 
