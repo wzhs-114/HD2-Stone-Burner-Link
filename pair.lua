@@ -16,6 +16,9 @@ local function tracker()
         clear()
         if dead then bindings,owners={},{} end
     end
+    function state.known(id)
+        return bindings[id]~=nil
+    end
     function state.scan(bombs,remotes)
         local used={}
         state.bound=used
@@ -74,7 +77,7 @@ local function tracker()
             if not used[b] then state.complete=false;break end
         end
     end
-    function state.select(now,id,hands,remotes)
+    function state.select(now,id,hands,remotes,aimId)
         if not id then clear();return nil,'off' end
         if held~=id or (lastTime and now-lastTime>0.23) then
             clear()
@@ -82,24 +85,39 @@ local function tracker()
         end
         lastTime=now
         local best,first,second=nil,math.huge,math.huge
+        local mixed=false
         for r,p in pairs(remotes) do
+            if p.kind=='D' then mixed=true end
             local d=math.huge
             for _,h in ipairs(hands) do d=math.min(d,gap(h,p)) end
             if d<first then second,first,best=first,d,r
             elseif d<second then second=d end
         end
         local unique=first<=0.235 and second-first>=0.085
+        -- The belt changes first. During a launch the active weapon may be
+        -- missing for over a second while the outgoing model passes a wrist.
+        if aimId~=id then
+            chosen,streak,locked=nil,0,nil
+            return nil,'switching'
+        end
+        if unique and remotes[best].kind=='D' then
+            if best~=chosen then chosen,streak=best,0 end
+            streak,locked=streak+1,nil
+            -- Suppress only this draw. Never assign a silo to the BOM owner map.
+            if streak>=3 and now-equippedAt>=0.70 then return nil,'silo' end
+            return nil,'checking'
+        end
         if unique and remotes[best].kind=='C' then clear();return nil,'c4' end
         if first<=0.235 and not unique then
             chosen,streak,locked=nil,0,nil
-            return nil,'ambiguous'
+            return nil,mixed and 'checking' or 'ambiguous'
         end
         if unique and state.pairs[best] then
             -- Equipment IDs can change before the old model leaves the hand.
             -- Reject only the conflicting sample. Never overwrite either owner.
             if (bindings[id] and bindings[id]~=best) or (owners[best] and owners[best]~=id) then
                 chosen,streak,locked=nil,0,nil
-                return nil,'conflict'
+                return nil,mixed and 'checking' or 'conflict'
             end
             if best~=chosen then chosen,streak,locked=best,0,nil end
             streak=streak+1
@@ -112,13 +130,14 @@ local function tracker()
             end
         else
             streak,chosen=0,nil
-            if unique then locked=nil;return nil,'unpaired' end
+            if unique then locked=nil;return nil,mixed and 'checking' or 'unpaired' end
         end
         -- Only bridge a few missing wrist frames for the SAME equipped entity.
         if locked and remotes[locked] and now-lastProof<=0.18 and (not unique or best==locked) then
             return state.pairs[locked],'hold'
         end
         locked=nil
+        if mixed then return nil,'checking' end
         return nil,#hands==0 and 'no-hand' or 'wait'
     end
     return state

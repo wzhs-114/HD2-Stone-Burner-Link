@@ -92,7 +92,7 @@ def hidden(payload):
     run(true,32)
     HD2Data.aim=function() return {frozen=true} end
     suspended()
-    HD2Data.aim=function() return {} end
+    HD2Data.aim=function() return {weapon=player.weapon.entity} end
     run(true,32)
     stale=2
     suspended()

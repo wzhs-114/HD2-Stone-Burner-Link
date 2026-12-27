@@ -8,7 +8,7 @@ local function point(x,y,z) return {x=x,y=y,z=z} end
 local player={entity=665,life='alive',position=point(0,0,0),weapon={slot='primary',entity=668}}
 local game,epoch,stale=true,1,0
 HD2Data={ready=function() return true end, mission=function() return {epoch=epoch,in_mission=game} end,
-         player=function() return player,stale end,aim=function() return {} end}
+         player=function() return player,stale end,aim=function() return {weapon=player.weapon.entity} end}
 local canvas={}
 for _,k in ipairs({'rect','circle','line','triangle','finish','destroy'}) do
     canvas[k]=function(_,...) event(k,...) end
@@ -24,6 +24,7 @@ local others={}
 local avatar=point(0,0,0)
 local palm=point(0.4,0,1.3)
 local lookup={d163fe80886b2a28=bombs,['9d8eeab389e8dff4']=remotes,
+             ['64cdb52aca152be1']={},
              ['51f50d6321f52f3d']=others,['4d1c334d294dfa97']={avatar}}
 local closed=true
 local U={alive=function() return true end, num_cameras=function() return 1 end,

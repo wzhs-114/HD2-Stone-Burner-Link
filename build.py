@@ -13,7 +13,7 @@ if not SDK or not (Path(SDK) / 'gui_assets.py').is_file():
 sys.path.insert(0, SDK)
 import gui_assets as sdk
 
-VERSION = '0.3.0-rc.4'
+VERSION = '0.3.0-rc.5'
 GUID = '12853f0c-2e06-423e-819f-21c3d188f007'
 PATCH = sdk.ARCHIVE
 ZIP = ROOT / 'dist' / f'BOM-30-Pair-Highlight-{VERSION}.zip'

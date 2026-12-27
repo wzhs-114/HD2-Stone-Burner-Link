@@ -1,7 +1,7 @@
 -- HD2-Addon: mods/wzhs/sb_probe_hand
 -- @loader mdl3
 -- SPDX-License-Identifier: LicenseRef-MITNC-1.0
-local mod={name='BOM-30 配对高亮', version='0.3.0-rc.4', options={}}
+local mod={name='BOM-30 配对高亮', version='0.3.0-rc.5', options={}}
 local active,clock=false,0
 -- INCLUDE HUD
 function mod.on_disable()

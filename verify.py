@@ -28,7 +28,8 @@ def readback():
         out[side]=lua.decode()
     assert set(out)=={'hand'}
     base='content/fac_helldivers/equipment/carryable/bomb_sting/bomb_sting'
-    for unit in (base,base+'_detonator','content/fac_helldivers/equipment/backpacks/c4_charge_backpack/c4_charge_detonator'):
+    for unit in (base,base+'_detonator','content/fac_helldivers/equipment/backpacks/c4_charge_backpack/c4_charge_detonator',
+                 'content/fac_helldivers/equipment/permanent_gear/target_designator/target_designator'):
         assert f'{sdk.resource_hash(unit):016x}' in out['hand']
     return data,out
 

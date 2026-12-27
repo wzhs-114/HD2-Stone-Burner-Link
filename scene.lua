@@ -1,8 +1,8 @@
--- Poll only the four known resource types. No cross-frame vector, camera
+-- Poll only known resource types. No cross-frame vector, camera
 -- or IdString64 references. An old unit is never queried after a world change.
 local resources={
     B='d163fe80886b2a28', R='9d8eeab389e8dff4', C='51f50d6321f52f3d',
-    P='4d1c334d294dfa97'
+    P='4d1c334d294dfa97', D='64cdb52aca152be1'
 }
 local wrists={
     {'hand_r','r_hand','right_hand','j_hand_r','RightHand','hand_right','wrist_r','r_wrist'},
@@ -93,7 +93,11 @@ local function scene(sr,main)
         collect('B',bodies)
         if next(bombs) then
             collect('R',controls)
-            if held and next(remotes) then collect('C',units('C')) end
+            if held and next(remotes) then
+                collect('C',units('C'))
+                -- The designator is a competing model, never a pairing candidate.
+                if not S.track.known(held) then collect('D',units('D')) end
+            end
         end
         aliases=alive
         previousB,previousR=#bodies,#controls
@@ -132,30 +136,32 @@ local function scene(sr,main)
         S.track.release(dead)
         S.target,S.status,S.held,search,S.waitSince=nil,nil,nil,nil,nil
     end
-    function S.tick(now,me,id)
+    function S.tick(now,me,id,aimId)
         if id~=S.held or me.entity~=S.avatar then
             S.release(me.entity~=S.avatar)
             S.avatar,S.held=me.entity,id
             if id then S.nextScan=0 end
         end
         if now<S.nextScan then return end
-        readModels(id)
+        local silo=S.status=='silo'
+        readModels(not silo and id)
         -- Keep observing new closed pairs even with a primary equipped.
         S.nextScan=now+(next(S.track.seen) and 0.14 or 0.32)
-        if not id then return end
+        if not id or silo then return end
         if not next(S.bombs) or not next(S.remotes) then
             S.release(false)
             S.held=id
             return
         end
-        local target,status=S.track.select(now,id,localHands(me.position),S.remotes)
+        local target,status=S.track.select(now,id,localHands(me.position),S.remotes,aimId)
         S.target,S.label,S.status=S.bombs[target],S.track.names[target],status
-        S.nextScan=now+(status=='c4' and 0.14 or 0.045)
+        if status~='silo' then S.nextScan=now+(status=='c4' and 0.14 or 0.045) end
     end
     return S
 end
 
 local live,panel,visible
+local silent={c4=true,checking=true,switching=true,silo=true}
 local reasons={
     conflict='BOM-30   /   换手冲突',
     ambiguous='BOM-30   /   引爆器重叠',
@@ -198,6 +204,7 @@ local function frame()
     local slot=w and w.slot
     local belt=slot=='slot_1c' or slot=='slot_20' or slot=='slot_0c'
     local id=belt and w.entity or nil
+    local aim
     nextPoll=clock+0.05
     if not id then
         hide()
@@ -207,9 +214,9 @@ local function frame()
         end
         if live and clock<live.nextScan then return end
     else
-        if live and (not live.status or live.status=='c4') and live.held==id and live.avatar==me.entity
+        if live and (not live.status or silent[live.status]) and live.held==id and live.avatar==me.entity
             and clock<live.nextScan then return end
-        local aim=d.aim and d.aim()
+        aim=d.aim and d.aim()
         if aim and aim.frozen==true then
             if live then live.release(false) end
             hide();nextPoll=clock+0.05;return
@@ -223,8 +230,12 @@ local function frame()
         live.epoch,live.start=m.epoch,clock+0.8
     end
     if clock<live.start then nextPoll=live.start;return end
-    live.tick(clock,me,id)
-    if not id or not live.status or live.status=='c4' then hide();return end
+    live.tick(clock,me,id,aim and aim.weapon)
+    if not id or not live.status or silent[live.status] then
+        live.waitSince=nil
+        hide()
+        return
+    end
     -- Even a waiting label must disappear on the first holstered frame.
     nextPoll=0
     local cam
