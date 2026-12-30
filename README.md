@@ -87,4 +87,4 @@ Special thanks to my friend [@Amiya102](https://github.com/Amiya102) for inspiri
 
 Design and playtesting by **wzhs-114**. Code, tests and documentation developed with OpenAI Codex. Thanks to the authors of MDL3 and HD2 Data Hub.
 
-The game screenshots illustrate this HUD. Game art and other visible mods are excluded from the code license. Original project files are source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). See section 2 for exclusions. HELLDIVERS 2 and third-party dependencies belong to their respective owners. This is an unofficial fan project.
+The game screenshots illustrate this HUD. Game art and other visible mods are excluded from the code license. Original project files are distributed under the [MIT License](LICENSE). HELLDIVERS 2 and third-party dependencies belong to their respective owners. This is an unofficial fan project.
